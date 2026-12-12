@@ -1,0 +1,83 @@
+# Sloppy CLI and Plugins Management
+
+Sloppy is a desktop companion with configurable actions, shortcuts, system
+controls, timers and reminders. Plugins add integrations with other applications.
+Sloppy itself receives their messages and action definitions; it does not download
+or execute plugin code.
+
+## Installation
+
+Download the package for your Mac from
+[Sloppy CLI releases](https://github.com/sloppy-plugins/cli/releases). The installer
+places `sloppy` in `/usr/local/bin` and **Sloppy Plugins Management** in Applications.
+It does not replace Sloppy.app or edit shell profiles. Sloppy.app is installed
+separately. The companion tools run outside Sloppy's App Store sandbox.
+
+Release installers must be Developer ID signed and notarized. Locally built,
+unsigned development packages are for local testing and are identified as such.
+
+## Connect to Sloppy
+
+1. Open Sloppy, then enable **Settings → Service → Enable Sloppy service server**.
+2. Run `sloppy pair` in Terminal. For a different port or a remote receiver, use
+   `sloppy pair https://HOST:PORT`.
+3. Compare the displayed certificate fingerprint with Sloppy's Service settings
+   before trusting it. Approve the **Sloppy CLI** connection in Sloppy's bubble.
+
+Pairing stores a private connection file in the CLI's Application Support folder.
+The CLI never reads or writes Sloppy's sandbox container. Certificate changes
+require explicit verification; an approved CLI can refresh the bearer token after
+a receiver restart. Use `--connection-file PATH` for a separate pairing.
+
+## Manage plugins
+
+Open **Sloppy Plugins Management** from Applications, or run:
+
+```sh
+sloppy plugins manage
+sloppy plugins refresh
+sloppy plugins browse
+sloppy plugins install testing
+sloppy testing
+```
+
+The companion provides Installed, Browse and Catalogues views. It installs pinned
+Git, npm and PyPI releases and makes private copies of folders selected through
+**Load Local**. It checks runtimes, prepares environments and dependencies, shows
+progress and allows cancellation. CLI equivalents include:
+
+```sh
+sloppy plugins load ./my-plugin
+sloppy plugins install testing@0.1.0
+sloppy plugins update testing@0.1.0 0.2.0
+sloppy plugins remove testing@0.1.0
+sloppy plugins add-catalogue https://github.com/OWNER/CATALOGUE.git
+sloppy plugins list
+sloppy plugins use testing@0.2.0
+```
+
+Use the versions actually listed by `browse`; the versions above illustrate the
+syntax. Multiple versions can coexist. `sloppy PLUGIN` launches its selected
+default version; `sloppy PLUGIN@VERSION` selects an exact version.
+
+Replacement and removal require Sloppy to be connected so affected Actions can be
+reviewed. Supported Actions migrate to the replacement, including an already
+installed version; unsupported Actions are listed before removal. Connected
+sessions block the operation. After reviewing them, use the companion's
+**Disconnect and Continue** control or CLI `--force-disconnect`. `--yes` accepts
+the CLI's displayed review without an interactive prompt.
+
+New plugins can be installed while Sloppy is closed. The companion shows pending
+registrations and **Register with Sloppy…**; the CLI prints the pending status.
+After connecting, use that button or `sloppy plugins sync`. Synchronization reviews
+any changed Actions before committing. A pending registration is durable across
+restarts and network failures. Sloppy's Plugins tab lists registered names and
+versions and links to this guide.
+
+## Uninstall
+
+Remove plugin versions through the companion or `sloppy plugins remove` first to
+clean up their registrations and Actions. Then remove the companion application
+and `/usr/local/bin/sloppy`. Installed plugin files and private identities remain
+in `~/Library/Application Support/Sloppy` until explicitly removed. Removing the
+tools does not uninstall Sloppy.app.
