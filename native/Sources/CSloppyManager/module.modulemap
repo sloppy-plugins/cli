@@ -1,0 +1,5 @@
+module CSloppyManager [system] {
+    header "include/sloppy_manager.h"
+    link "sloppy_manager"
+    export *
+}

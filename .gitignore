@@ -1,2 +1,9 @@
-/dist/
+__pycache__/
 .DS_Store
+/target/
+/native/.build*/
+/dist/
+/signing.local.*
+*.p12
+*.p8
+*.provisionprofile

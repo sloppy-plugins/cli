@@ -1,0 +1,6 @@
+[build]
+rustflags = ["-D", "warnings"]
+rustdocflags = ["-D", "warnings"]
+
+[target.'cfg(target_os = "macos")']
+rustflags = ["-D", "warnings", "-C", "link-arg=-Wl,-fatal_warnings"]

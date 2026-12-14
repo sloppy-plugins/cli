@@ -1,0 +1,18 @@
+{
+  "repository": "https://github.com/sloppy-plugins/sdk",
+  "commit": "87aa45608513060d20548c1abfb540d72e61d3cb",
+  "files": {
+    "plugin.py": {
+      "path": "python/src/sloppy_sdk/plugin.py",
+      "sha256": "a0d6d596141ab97c187be333ba4695b4d7d23587e041530da6f0ac53a9d504a3"
+    },
+    "plugin-setup.mjs": {
+      "path": "typescript/plugin-setup.mjs",
+      "sha256": "9e293ba3b06a0c452b4308c2861bbe02285a72e174f9a6973e61804e1f3817e8"
+    },
+    "LICENSE": {
+      "path": "LICENSE",
+      "sha256": "a9e2bfdafce0821027a09b3ce3ca8dcc14aa696d7c97abbdf8712501f08e44e3"
+    }
+  }
+}

@@ -1,0 +1,129 @@
+name: Signed macOS release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing version tag to release (vX.Y.Z)
+        required: true
+        type: string
+      resume_run_id:
+        description: Earlier run ID with saved notarization artifacts (optional)
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  installer:
+    environment: release
+    permissions:
+      contents: read
+      actions: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-15
+            arch: arm64
+          - os: macos-15-intel
+            arch: x86_64
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 75
+    env:
+      RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
+      RESUME_RUN: ${{ inputs.resume_run_id }}
+      GH_TOKEN: ${{ github.token }}
+      MACOSX_DEPLOYMENT_TARGET: '13.0'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.tag || github.ref_name }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.14'
+      - name: Validate release tag and source branch
+        run: |
+          python3 -c 'import os,re,tomllib; from pathlib import Path; v=tomllib.loads(Path("Cargo.toml").read_text())["workspace"]["package"]["version"]; tag=os.environ["RELEASE_TAG"]; assert re.fullmatch(r"v\d+\.\d+\.\d+",tag) and tag=="v"+v'
+          git merge-base --is-ancestor HEAD origin/main
+          test "$(uname -m)" = '${{ matrix.arch }}'
+      - name: Check and build public sources
+        if: inputs.resume_run_id == ''
+        run: |
+          make deps check rust-check
+          make manager-build SHIPPING=1
+      - name: Restore saved notarization submission
+        if: inputs.resume_run_id != ''
+        run: |
+          python3 scripts/restore-notary.py "$RESUME_RUN" '${{ matrix.arch }}'
+      - name: Import CLI signing credentials
+        run: python3 scripts/ci-keychain.py install
+        env:
+          APPLICATION_P12_BASE64: ${{ secrets.APPLICATION_P12_BASE64 }}
+          APPLICATION_P12_PASSWORD: ${{ secrets.APPLICATION_P12_PASSWORD }}
+          INSTALLER_P12_BASE64: ${{ secrets.INSTALLER_P12_BASE64 }}
+          INSTALLER_P12_PASSWORD: ${{ secrets.INSTALLER_P12_PASSWORD }}
+          NOTARY_KEY_P8: ${{ secrets.NOTARY_KEY_P8 }}
+          NOTARY_KEY_ID: ${{ secrets.NOTARY_KEY_ID }}
+          NOTARY_ISSUER_ID: ${{ secrets.NOTARY_ISSUER_ID }}
+      - name: Sign, notarize and verify installer
+        if: inputs.resume_run_id == ''
+        run: make release
+      - name: Finish saved submission without rebuilding
+        if: inputs.resume_run_id != ''
+        run: make notary-finish
+      - name: Preserve signed installer and notarization receipt
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: notary-${{ matrix.arch }}
+          path: |
+            dist/*.pkg
+            dist/*.pkg.sha256
+            dist/notary/*.json
+          if-no-files-found: ignore
+          retention-days: 30
+      - name: Upload verified release assets
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: installer-${{ matrix.arch }}
+          path: |
+            dist/*.pkg
+            dist/*.pkg.sha256
+          if-no-files-found: error
+      - name: Remove temporary signing credentials
+        if: always()
+        run: python3 scripts/ci-keychain.py cleanup
+
+  publish:
+    needs: installer
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.tag || github.ref_name }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.14'
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: installer-*
+          merge-multiple: true
+          path: dist
+      - name: Publish installers in the CLI repository
+        run: python3 scripts/publish-release.py "$RELEASE_TAG"

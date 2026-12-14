@@ -1,7 +1,7 @@
 # Sloppy CLI and Plugins Management
 
 Sloppy is a desktop companion with configurable actions, shortcuts, system
-controls, timers and reminders. Plugins add integrations with other applications.
+controls and reminders. Plugins add integrations with other applications.
 Sloppy itself receives their messages and action definitions; it does not download
 or execute plugin code.
 
@@ -81,3 +81,30 @@ clean up their registrations and Actions. Then remove the companion application
 and `/usr/local/bin/sloppy`. Installed plugin files and private identities remain
 in `~/Library/Application Support/Sloppy` until explicitly removed. Removing the
 tools does not uninstall Sloppy.app.
+
+## Build from source
+
+This repository contains the complete CLI and companion source. It builds without
+Sloppy's source code or a private repository credential. The shared protocol,
+security and installation engine are portable Rust; the companion UI uses AppKit.
+Sloppy remains a separately installed application, contacted through its service API.
+
+On macOS, install Xcode, Python 3.11 or newer and rustup, then run:
+
+```sh
+make deps
+make check rust-check
+make manager-build
+make management-check
+make package
+```
+
+`make build` builds the portable command and manager backend without Swift.
+`make package` produces a local development installer under `dist/`; it must not
+be published. `make release` produces a Developer ID signed, notarized installer.
+The [release workflow](.github/workflows/release.yml) defines the signing and
+publication jobs. Maintainer setup instructions are kept in the source repository.
+
+The repository is MIT licensed. The small SDK setup bootstraps in `vendor/sdk`
+are pinned to a public SDK commit and retain their original license; they are
+checked by `make check` and updated using `scripts/vendor-sdk.py --commit SHA`.

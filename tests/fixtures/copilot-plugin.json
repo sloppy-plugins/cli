@@ -1,0 +1,70 @@
+{
+  "manifest_version": 1,
+  "protocol_version": 1,
+  "plugin": {
+    "id": "copilot",
+    "name": "GitHub Copilot",
+    "version": "0.1.0",
+    "description": "Mirrors native Copilot permissions, questions, and elicitation without replacing its TUI.",
+    "layouts": {
+      "approval": {
+        "template": "command",
+        "accent": "brown",
+        "width": 460,
+        "show_details": true,
+        "input_placeholder": "Write your reply..."
+      },
+      "question": {
+        "template": "card",
+        "accent": "purple",
+        "width": 460,
+        "show_details": true,
+        "input_placeholder": "Reply here or in your terminal..."
+      }
+    },
+    "icon": "data:image/png;base64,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"
+  },
+  "runtime": {
+    "kind": "process",
+    "interpreter": "node",
+    "executables": {
+      "macos-aarch64": "dist/launch.mjs",
+      "macos-x86_64": "dist/launch.mjs",
+      "linux-aarch64": "dist/launch.mjs",
+      "linux-x86_64": "dist/launch.mjs",
+      "windows-x86_64": "dist/launch.mjs",
+      "windows-aarch64": "dist/launch.mjs"
+    }
+  },
+  "dependencies": [
+    {
+      "runtime": "node",
+      "minimum_version": "22.23.4"
+    },
+    {
+      "runtime": "git",
+      "minimum_version": "2.25"
+    }
+  ],
+  "initialization": [
+    {
+      "kind": "npm_install",
+      "directory": ".",
+      "sdk": {
+        "repository": "https://github.com/sloppy-plugins/sdk.git",
+        "commit": "87aa45608513060d20548c1abfb540d72e61d3cb",
+        "package_directory": "typescript"
+      }
+    },
+    {
+      "kind": "command",
+      "program": "npm",
+      "arguments": [
+        "run",
+        "build"
+      ],
+      "directory": ".",
+      "if_missing": "dist/launch.mjs"
+    }
+  ]
+}

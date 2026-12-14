@@ -1,0 +1,9 @@
+{
+  "repository": "sloppy-plugins/cli",
+  "team_id": "Z6CZAP47V9",
+  "installer_id": "dev.sloppy.cli",
+  "bundle_id": "dev.sloppy.plugins-management",
+  "application": "Sloppy Plugins Management.app",
+  "command": "sloppy",
+  "minimum_macos": "13.0"
+}

@@ -1,0 +1,37 @@
+[workspace]
+members = ["crates/sloppy-protocol", "crates/sloppy-security", "crates/sloppy-cli", "crates/sloppy-manager"]
+resolver = "2"
+
+# Keep proc-macro dylibs loadable on macOS; stripping can misalign LINKEDIT.
+# https://github.com/rust-lang/rust/issues/157750
+[profile.release.build-override]
+strip = "none"
+
+[workspace.package]
+authors = ["Marat Abdullin <ma@xrlt.net>"]
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+rust-version = "1.93"
+
+[workspace.dependencies]
+axum = { version = "=0.8.9", features = ["ws"] }
+reqwest = { version = "=0.13.5", default-features = false, features = ["json", "rustls-no-provider"] }
+serde = { version = "=1.0.229", features = ["derive"] }
+serde_json = "=1.0.154"
+tokio = { version = "=1.54.1", features = ["full"] }
+uuid = { version = "=1.29.0", features = ["serde", "v4"] }
+base64 = "=0.23.1"
+rcgen = { version = "=0.14.10", default-features = false, features = ["crypto", "pem", "ring"] }
+rustls = { version = "=0.23.46", default-features = false, features = ["ring", "std"] }
+sha2 = "=0.11.1"
+semver = "=1.0.28"
+libc = "=0.2.191"
+url = "=2.5.8"
+x509-parser = "=0.18.1"
+tokio-rustls = { version = "=0.26.6", default-features = false, features = ["ring"] }
+tokio-util = { version = "=0.7.20", features = ["rt"] }
+
+flate2 = "=1.1.11"
+tar = "=0.4.46"
+zip = { version = "=9.8.2", default-features = false, features = ["deflate"] }

@@ -1,0 +1,448 @@
+[
+  {
+    "id": "message",
+    "description": "A plain update uses the same body as the six original local presets.",
+    "notification": {
+      "origin": { "application": "example", "plugin": "copilot", "instance": "catalog" },
+      "kind": "information",
+      "title": "A quiet update",
+      "message": "",
+      "requires_response": false,
+      "bubble": {
+        "type": "message",
+        "parameters": {
+          "text": "The integration chooses this body, not a provider-specific native view. Your original bubbles use this same message preset."
+        }
+      }
+    }
+  },
+  {
+    "id": "command",
+    "description": "An inspectable, selectable shell command with working-directory context and a copy action.",
+    "notification": {
+      "origin": { "application": "example", "plugin": "copilot", "instance": "catalog" },
+      "kind": "approval",
+      "title": "Run the focused checks?",
+      "message": "Nothing will run until you approve in Sloppy or the terminal.",
+      "requires_response": true,
+      "response": {
+        "value_type": "single_choice",
+        "allow_custom": false,
+        "choices": [
+          { "id": "approve-once", "label": "Approve once", "value": { "kind": "approve-once" } },
+          { "id": "reject", "label": "Reject", "value": { "kind": "reject" } }
+        ]
+      },
+      "bubble": {
+        "type": "command",
+        "parameters": {
+          "command": "cargo test --offline -p sloppy-protocol\n git diff --check",
+          "working_directory": "/Projects/sloppy"
+        }
+      },
+      "avatar": { "state": "thinking", "red_eye_intensity": 0.25 }
+    }
+  },
+  {
+    "id": "diff",
+    "description": "A file-edit approval highlights additions, removals, hunk headers and each affected path.",
+    "notification": {
+      "origin": { "application": "example", "plugin": "copilot", "instance": "catalog" },
+      "kind": "approval",
+      "title": "Review the proposed edit",
+      "message": "The retry delay is bounded; the native approval remains authoritative.",
+      "requires_response": true,
+      "response": {
+        "value_type": "single_choice",
+        "allow_custom": false,
+        "choices": [
+          { "id": "approve-once", "label": "Apply once", "value": { "kind": "approve-once" } },
+          { "id": "reject", "label": "Keep the file unchanged", "value": { "kind": "reject" } }
+        ]
+      },
+      "bubble": {
+        "type": "diff",
+        "parameters": {
+          "files": [
+            {
+              "path": "src/reconnect.rs",
+              "operation": "edit",
+              "diff": "--- a/src/reconnect.rs\n+++ b/src/reconnect.rs\n@@ -12,3 +12,4 @@\n fn retry_delay(attempt: u32) -> Duration {\n-    Duration::from_secs(1)\n+    let seconds = (1 << attempt.min(5)).min(30);\n+    Duration::from_secs(seconds)\n }"
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "id": "file-creation",
+    "description": "Creation and deletion are explicit operations, not inferred by the native renderer.",
+    "notification": {
+      "origin": { "application": "example", "plugin": "copilot", "instance": "catalog" },
+      "kind": "approval",
+      "title": "Create the configuration?",
+      "message": "Only this new file is affected.",
+      "requires_response": true,
+      "response": {
+        "value_type": "single_choice",
+        "allow_custom": false,
+        "choices": [
+          { "id": "yes", "label": "Create file", "value": true },
+          { "id": "reject", "label": "Reject", "value": false }
+        ]
+      },
+      "bubble": {
+        "type": "diff",
+        "parameters": {
+          "files": [
+            {
+              "path": "config/local.toml",
+              "operation": "create",
+              "diff": "--- /dev/null\n+++ b/config/local.toml\n@@ -0,0 +1,3 @@\n+[service]\n+enabled = true\n+port = 5656"
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "id": "questionnaire",
+    "description": "Several questions, each with its own choices and arbitrary text, submit one typed object.",
+    "notification": {
+      "origin": { "application": "example", "plugin": "copilot", "instance": "catalog" },
+      "kind": "question",
+      "title": "Two decisions before I continue",
+      "message": "",
+      "requires_response": true,
+      "response": {
+        "value_type": "json",
+        "allow_custom": true,
+        "choices": [{ "id": "cancel", "label": "Cancel request", "value": { "action": "cancel" } }]
+      },
+      "bubble": {
+        "type": "questionnaire",
+        "parameters": {
+          "questions": [
+            {
+              "id": "database",
+              "title": "Which database?",
+              "description": "Choose a starting point or name another database.",
+              "required": true,
+              "response": {
+                "value_type": "single_choice",
+                "allow_custom": true,
+                "choices": [
+                  { "id": "sqlite", "label": "SQLite", "value": "sqlite" },
+                  { "id": "postgres", "label": "PostgreSQL", "value": "postgres" }
+                ]
+              }
+            },
+            {
+              "id": "platform",
+              "title": "Which platform?",
+              "description": "Your own answer is welcome here too.",
+              "required": true,
+              "response": {
+                "value_type": "single_choice",
+                "allow_custom": true,
+                "choices": [
+                  { "id": "mac", "label": "macOS", "value": "macos" },
+                  { "id": "linux", "label": "Linux", "value": "linux" }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "id": "multiple-choice",
+    "description": "Checkboxes return declared choice values rather than requiring a JSON list of opaque IDs.",
+    "notification": {
+      "origin": { "application": "example", "plugin": "copilot", "instance": "catalog" },
+      "kind": "question",
+      "title": "What should the review cover?",
+      "message": "",
+      "requires_response": true,
+      "response": { "value_type": "json", "allow_custom": true, "choices": [] },
+      "bubble": {
+        "type": "questionnaire",
+        "parameters": {
+          "questions": [
+            {
+              "id": "areas",
+              "title": "Review areas",
+              "description": "Pick several; you can add another area below.",
+              "required": true,
+              "response": {
+                "value_type": "multi_choice",
+                "allow_custom": true,
+                "choices": [
+                  { "id": "api", "label": "API contract", "value": "api" },
+                  { "id": "native", "label": "Native presentation", "value": "native" },
+                  { "id": "recovery", "label": "Outage recovery", "value": "recovery" }
+                ]
+              }
+            },
+            {
+              "id": "notes",
+              "title": "Anything else?",
+              "description": "",
+              "required": false,
+              "response": { "value_type": "text", "allow_custom": true, "choices": [] }
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "id": "typed-input",
+    "description": "Boolean, bounded numeric and explicit JSON inputs use the same questionnaire controls.",
+    "notification": {
+      "origin": { "application": "example", "plugin": "copilot", "instance": "catalog" },
+      "kind": "question",
+      "title": "Configure the next run",
+      "message": "",
+      "requires_response": true,
+      "response": { "value_type": "json", "allow_custom": true, "choices": [] },
+      "bubble": {
+        "type": "questionnaire",
+        "parameters": {
+          "questions": [
+            {
+              "id": "enabled",
+              "title": "Enable notifications?",
+              "description": "",
+              "required": true,
+              "response": { "value_type": "boolean", "allow_custom": true, "choices": [] }
+            },
+            {
+              "id": "retries",
+              "title": "Retry limit (1–5)",
+              "description": "",
+              "required": true,
+              "response": {
+                "value_type": "number",
+                "allow_custom": true,
+                "choices": [],
+                "minimum": 1,
+                "maximum": 5
+              }
+            },
+            {
+              "id": "config",
+              "title": "Additional configuration",
+              "description": "",
+              "required": false,
+              "response": { "value_type": "json", "allow_custom": true, "choices": [] }
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "id": "resources",
+    "description": "File, directory, network and tool scopes are presented as readable named resources.",
+    "notification": {
+      "origin": { "application": "example", "plugin": "copilot", "instance": "catalog" },
+      "kind": "approval",
+      "title": "Allow these resources?",
+      "message": "The integration supplies the exact scope; no access is granted by showing this card.",
+      "requires_response": true,
+      "response": {
+        "value_type": "single_choice",
+        "allow_custom": false,
+        "choices": [
+          { "id": "approve-once", "label": "Allow once", "value": true },
+          { "id": "reject", "label": "Reject", "value": false }
+        ]
+      },
+      "bubble": {
+        "type": "resources",
+        "parameters": {
+          "resources": [
+            {
+              "kind": "directory",
+              "name": "/Projects/sloppy/docs",
+              "access": "Read documentation"
+            },
+            {
+              "kind": "path",
+              "name": "/tmp/sloppy-example.log",
+              "access": "",
+              "access_mode": "shell"
+            },
+            { "kind": "network", "name": "api.example.test:443", "access": "HTTPS connection" },
+            { "kind": "tool", "name": "Issue tracker / list_issues", "access": "Read open issues" }
+          ]
+        }
+      },
+      "avatar": { "state": "surprised", "red_eye_intensity": 0.6 }
+    }
+  },
+  {
+    "id": "plan",
+    "description": "Review ordered steps and cautions; approve, revise, decline or send a free-form revision.",
+    "notification": {
+      "origin": { "application": "example", "plugin": "copilot", "instance": "catalog" },
+      "kind": "approval",
+      "title": "Does this plan look right?",
+      "message": "Review before any implementation starts.",
+      "requires_response": true,
+      "response": {
+        "value_type": "single_choice",
+        "allow_custom": true,
+        "choices": [
+          { "id": "approve", "label": "Approve plan", "value": { "decision": "approve" } },
+          { "id": "revise", "label": "Revise", "value": { "decision": "revise" } },
+          { "id": "reject", "label": "Decline", "value": { "decision": "decline" } }
+        ]
+      },
+      "bubble": {
+        "type": "plan",
+        "parameters": {
+          "steps": [
+            "Add the typed notification contract.",
+            "Route every preset through the shared renderer.",
+            "Verify controls and publish the screenshot catalog."
+          ],
+          "cautions": ["Existing terminal permission policy must remain unchanged."]
+        }
+      }
+    }
+  },
+  {
+    "id": "progress",
+    "description": "A progress snapshot includes a stage, percentage and per-step status.",
+    "notification": {
+      "origin": { "application": "example", "plugin": "copilot", "instance": "catalog" },
+      "kind": "progress",
+      "title": "Preparing the review",
+      "message": "",
+      "requires_response": false,
+      "bubble": {
+        "type": "progress",
+        "parameters": {
+          "label": "Checking the changed files",
+          "fraction": 0.65,
+          "steps": [
+            { "label": "Read the contract", "status": "done" },
+            { "label": "Run focused checks", "status": "active" },
+            { "label": "Summarize the result", "status": "pending" }
+          ]
+        }
+      },
+      "avatar": { "state": "thinking", "red_eye_intensity": 0.1 }
+    }
+  },
+  {
+    "id": "progress-indeterminate",
+    "description": "An indeterminate progress snapshot does not invent a percentage.",
+    "notification": {
+      "origin": { "application": "example", "plugin": "copilot", "instance": "catalog" },
+      "kind": "progress",
+      "title": "Waiting for the build",
+      "message": "",
+      "requires_response": false,
+      "bubble": {
+        "type": "progress",
+        "parameters": { "label": "Build queued", "fraction": null, "steps": [] }
+      }
+    }
+  },
+  {
+    "id": "report",
+    "description": "A result report separates summary, evidence and useful output.",
+    "notification": {
+      "origin": { "application": "example", "plugin": "copilot", "instance": "catalog" },
+      "kind": "success",
+      "title": "The focused checks passed",
+      "message": "",
+      "requires_response": false,
+      "bubble": {
+        "type": "report",
+        "parameters": {
+          "sections": [
+            {
+              "heading": "Summary",
+              "body": "All changed paths preserve their existing approval policy.",
+              "code": false
+            },
+            {
+              "heading": "Check output",
+              "body": "protocol: passed\nnative controls: passed\nresponse arbitration: passed",
+              "code": true
+            },
+            {
+              "heading": "Next step",
+              "body": "Review the proposed diff before applying it.",
+              "code": false
+            }
+          ]
+        }
+      },
+      "avatar": { "state": "happy", "red_eye_intensity": 0 }
+    }
+  },
+  {
+    "id": "error-report",
+    "description": "An error report makes the failure prominent and can expose explicit retry actions.",
+    "notification": {
+      "origin": { "application": "example", "plugin": "copilot", "instance": "catalog" },
+      "kind": "error",
+      "title": "The connection was interrupted",
+      "message": "The agent still works in its terminal.",
+      "requires_response": true,
+      "response": {
+        "value_type": "single_choice",
+        "allow_custom": false,
+        "choices": [
+          { "id": "retry", "label": "Retry now", "value": { "action": "retry" } },
+          { "id": "dismiss", "label": "Dismiss", "value": { "action": "dismiss" } }
+        ]
+      },
+      "bubble": {
+        "type": "report",
+        "parameters": {
+          "sections": [
+            {
+              "heading": "What happened",
+              "body": "The local notification service is unavailable.",
+              "code": false
+            },
+            {
+              "heading": "Recovery",
+              "body": "Retry delays increase gradually. Missed notifications will not be replayed.",
+              "code": false
+            }
+          ]
+        }
+      },
+      "avatar": { "state": "sad", "red_eye_intensity": 0.75 }
+    }
+  },
+  {
+    "id": "markdown",
+    "description": "Markdown prose uses native headings, emphasis, lists, inline code and links.",
+    "notification": {
+      "origin": {
+        "application": "example",
+        "plugin": "codex",
+        "instance": "catalog"
+      },
+      "kind": "information",
+      "title": "Formatted Markdown",
+      "message": "",
+      "requires_response": false,
+      "bubble": {
+        "type": "message",
+        "parameters": {
+          "text": "## Ready to review\n\nThe **gzip fix** passed *28 tests*. Run `ai-local --version` to check the install.\n\n- HTTPS redirects are enabled.\n- Ubuntu installation is **unconfirmed**.\n\n[View the documentation](https://example.com/docs)"
+        }
+      }
+    }
+  }
+]
