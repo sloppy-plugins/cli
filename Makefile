@@ -9,10 +9,13 @@ export PYTHONWARNINGS := error
 SHIPPING ?= 0
 export SLOPPY_SHIPPING := $(SHIPPING)
 SWIFT_SCRATCH ?= $(CURDIR)/native/.build$(if $(filter 1,$(SHIPPING)),-shipping,)
-VERSION = $(shell python3 -c 'import tomllib; from pathlib import Path; print(tomllib.loads(Path("Cargo.toml").read_text())["workspace"]["package"]["version"])')
+CLI_VERSION = $(shell python3 -c 'import tomllib; from pathlib import Path; print(tomllib.loads(Path("Cargo.toml").read_text())["workspace"]["package"]["version"])')
+BUMP ?= patch
+VERSION ?=
+export BUMP VERSION RUST_TOOLCHAIN
 ARCH := $(shell uname -m)
 DIST ?= $(CURDIR)/dist
-PACKAGE ?= $(DIST)/sloppy-cli-$(VERSION)-macos-$(ARCH).pkg
+PACKAGE ?= $(DIST)/sloppy-cli-$(CLI_VERSION)-macos-$(ARCH).pkg
 TEAM_ID ?= Z6CZAP47V9
 APPLICATION_IDENTITY ?= 3B3E88A7B67886B2EA3140EC7D615BA4BF43CFE1
 INSTALLER_IDENTITY ?= EAE23164CB8893D3C389A356E4D16B206E44C356
@@ -27,9 +30,9 @@ export SLOPPY_SIGNING_KEYCHAIN := $(SIGNING_KEYCHAIN)
 export SLOPPY_NOTARY_PROFILE := $(NOTARY_PROFILE)
 export SLOPPY_NOTARY_TIMEOUT := $(NOTARY_TIMEOUT)
 
-.PHONY: help deps check format-check rust-check build manager-build package release verify notary-finish notary-status notary-log management-check
+.PHONY: help deps check format-check rust-check build manager-build package release verify notary-finish notary-status notary-log management-check version-bump
 help:
-	@printf '%s\n' 'make deps           Install pinned Rust toolchain' 'make check          Check release tooling and vendored SDK integrity' 'make rust-check     Format, lint and test portable crates' 'make build          Build the CLI and manager backend' 'make manager-build  Build the macOS companion' 'make package        Create a local development installer' 'make release        Sign, notarize and verify a shipping installer' 'make notary-finish  Resume a saved submission without rebuilding' 'make verify         Verify an existing release installer'
+	@printf '%s\n' 'make deps           Install pinned Rust toolchain' 'make check          Check release tooling and vendored SDK integrity' 'make rust-check     Format, lint and test portable crates' 'make build          Build the CLI and manager backend' 'make manager-build  Build the macOS companion' 'make package        Create a local development installer' 'make release        Sign, notarize and verify a shipping installer' 'make notary-finish  Resume a saved submission without rebuilding' 'make verify         Verify an existing release installer' 'make version-bump   Bump release version (BUMP=patch|minor|major or VERSION=X.Y.Z)'
 deps:
 	rustup toolchain install $(RUST_TOOLCHAIN) --profile minimal --component clippy --component rustfmt
 check:
@@ -58,6 +61,9 @@ notary-status:
 notary-log:
 	python3 scripts/signing.py log "$(PACKAGE)" --receipt "$(RECEIPT)"
 verify:
-	python3 scripts/verify-release.py "$(PACKAGE)" --version "$(VERSION)"
+	python3 scripts/verify-release.py "$(PACKAGE)" --version "$(CLI_VERSION)"
 management-check: manager-build
 	"$(SWIFT_SCRATCH)/release/SloppyPluginsManagement" --validate-management
+
+version-bump:
+	python3 scripts/version-bump.py --toolchain "$(RUST_TOOLCHAIN)" --part "$$BUMP" $${VERSION:+--version "$$VERSION"}

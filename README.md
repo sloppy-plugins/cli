@@ -105,6 +105,21 @@ be published. `make release` produces a Developer ID signed, notarized installer
 The [release workflow](.github/workflows/release.yml) defines the signing and
 publication jobs. Maintainer setup instructions are kept in the source repository.
 
+For a future release, bump the shared CLI and companion version before committing:
+
+```sh
+make version-bump                 # patch, for example 0.1.0 → 0.1.1
+make version-bump BUMP=minor       # for example 0.1.0 → 0.2.0
+make version-bump BUMP=major       # for example 0.1.0 → 1.0.0
+make version-bump VERSION=1.2.3    # an explicit higher stable version
+```
+
+Choose one command. It updates `Cargo.toml` and the workspace package entries in
+`Cargo.lock` offline, preserving dependency versions. The installer and companion
+bundle versions follow the workspace version automatically. Commit and publish
+through the normal source/mirror workflow, then tag the GitHub commit `vX.Y.Z`.
+The bump target does not create commits, tags, or releases.
+
 The repository is MIT licensed. The small SDK setup bootstraps in `vendor/sdk`
 are pinned to a public SDK commit and retain their original license; they are
 checked by `make check` and updated using `scripts/vendor-sdk.py --commit SHA`.
